@@ -19,7 +19,7 @@
 <script>
 // Se l'app non parte, riscarica i suoi file. I libri sono salvati a parte e non vengono toccati.
 {const vuota=()=>!document.querySelector('#app').children.length;let gia=false;
-const ripara=async()=>{try{const g=await navigator.serviceWorker?.getRegistrations()||[];await Promise.all(g.map(x=>x.unregister()));for(const k of await caches.keys())if(k.startsWith('libreria-'))await caches.delete(k);await Promise.all(['./','index.html','app.css','app.js','fonti.js','dati.js','cartolina.js'].map(f=>fetch(f,{cache:'reload'})))}catch{}location.reload()};
+const ripara=async()=>{try{const g=await navigator.serviceWorker?.getRegistrations()||[];await Promise.all(g.map(x=>x.unregister()));for(const k of await caches.keys())if(k.startsWith('libreria-'))await caches.delete(k);await Promise.all(['./','index.html','app.css','app.js','fonti.js','dati.js'].map(f=>fetch(f,{cache:'reload'})))}catch{}location.reload()};
 const controlla=()=>{if(gia||!vuota())return;gia=true;let prima=null;try{prima=sessionStorage.getItem('riparata');sessionStorage.setItem('riparata','1')}catch{prima='1'}
 if(!prima&&navigator.onLine)return ripara();
 document.querySelector('#app').innerHTML='<div class="in pg"><h1>L\'app non si è avviata</h1><p class="s">I tuoi libri sono al sicuro. Controlla la connessione e riprova.</p><button class="b" style="margin-top:16px">Riprova</button></div>';document.querySelector('#app .b').onclick=ripara};

@@ -37,5 +37,4 @@ Se la chiave ha una scadenza, l'app avvisa in libreria quando il backup non ries
 - `app.js`: schermate e azioni
 - `fonti.js`: ricerca su Google Books e Open Library
 - `dati.js`: salvataggio sul telefono e backup
-- `cartolina.js`: immagine da condividere
 - `sw.js`: uso offline. Quando modifichi i file, cambia il numero di versione in cima

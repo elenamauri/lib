@@ -85,3 +85,9 @@ export async function edizioni(b, key, signal) {
   return [...new Set(l.sort((x, y) => !!y.it - !!x.it).flatMap(x => x.c))].slice(0, 18);
 }
 const ita = x => +(x.languages || []).some(l => l.key === '/languages/ita');
+
+// Pagina pubblica del libro: le app di messaggi ne mostrano l'anteprima con la copertina
+export function pagina(b) {
+  for (const u of b.c || []) { const m = /^https:\/\/books\.google\.[^/]+\/.*[?&]id=([\w-]+)/.exec(u); if (m) return 'https://books.google.it/books?id=' + m[1]; }
+  return /^\d{13}$/.test(b.isbn || '') ? 'https://openlibrary.org/isbn/' + b.isbn : '';
+}

@@ -1,6 +1,6 @@
 // Apre l'app anche senza rete. A ogni nuova versione cambia il numero qui e in VERSIONE dentro app.js.
 // I file di una versione si scaricano tutti insieme e si usano solo insieme: mai metà vecchi e metà nuovi.
-const N = 10, V = 'libreria-' + N, FILES = ['./', 'index.html', 'app.css', 'app.js', 'fonti.js', 'dati.js', 'cartolina.js', 'font.woff2', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
+const N = 11, V = 'libreria-' + N, FILES = ['./', 'index.html', 'app.css', 'app.js', 'fonti.js', 'dati.js', 'font.woff2', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const r = await Promise.all(FILES.map(f => fetch(f + '?v=' + N, { cache: 'reload' })));
   if (r.some(x => !x.ok)) throw new Error('File mancanti');

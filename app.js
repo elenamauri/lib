@@ -1,7 +1,6 @@
-import{cerca,edizioni,chiave}from'./fonti.js';
+import{cerca,edizioni,chiave,pagina}from'./fonti.js';
 import*as D from'./dati.js';
-import{disegna,pagina}from'./cartolina.js';
-const VERSIONE=10;
+const VERSIONE=11;
 const{leggi,scrivi}=D;
 const $=s=>document.querySelector(s),app=$('#app'),sheet=$('#sheet');
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -109,18 +108,14 @@ const csv=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v=' '+v;return'
  return'\ufeff'+L.map(l=>l.map(c).join(';')).join('\r\n')};
 const fineOk=f=>{if(!f.s||f.s<=f.f)return true;const i=$('#ff');i.setCustomValidity('La fine deve venire dopo l\'inizio');i.reportValidity();i.oninput=$('#fs').oninput=()=>i.setCustomValidity('');return false};
 const A={
- cond(b){const ric=b.reads.find(x=>x.m)?.m;let f=null,n=0;
-  const nome=(b.t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'libro').slice(0,60)+'.png';
-  const fai=async()=>{const k=++n,btn=()=>$('#sf .b');f=null;btn().disabled=true;
-   try{const c=await disegna(b,$('#ric')?.checked?ric:''),bl=await new Promise(z=>c.toBlob(z,'image/png'));if(k!==n||!$('#carta'))return;f=new File([bl],nome,{type:'image/png'});c.setAttribute('role','img');c.setAttribute('aria-label','Anteprima della cartolina');$('#carta').replaceChildren(c);btn().disabled=false}
-   catch{if(k===n&&$('#carta'))$('#carta').innerHTML='<p class="s">Non riesco a creare l\'immagine.</p>'}};
-  open('Condividi',`<div id="carta"><p class="s">Preparo l'immagine...</p></div>${ric?'<label class="sw2"><span>Includi il mio ricordo</span><input type="checkbox" role="switch" id="ric"></label>':''}`,()=>{if(!f)return false;
-   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(()=>sheet.close(),x=>{if(x.name!=='AbortError'){scarica(f);sheet.close()}});else{scarica(f);return}
-   return false},'Condividi',pagina(b)?`<button type="button" class="t" data-act="link" data-id="${e(b.id)}">Manda il link</button>`:'');
-  const q=$('#ric');if(q)q.onchange=fai;fai()},
- link(b){const url=pagina(b),ric=$('#ric')?.checked?b.reads.find(x=>x.m)?.m:'',text=`${b.t}${b.a?', '+b.a:''}${ric?'\n\n'+ric:''}`;
-  if(matchMedia('(pointer:coarse)').matches&&navigator.share)return navigator.share({text,url}).then(()=>sheet.close(),()=>{});
-  navigator.clipboard.writeText(text+'\n'+url).then(()=>{sheet.close();toast('Link copiato')},()=>{})},
+ cond(b){const url=pagina(b),ric=b.reads.find(x=>x.m)?.m,testo=()=>`${b.t}${b.a?', '+b.a:''}${ric&&$('#ric')?.checked?'\n\n'+ric:''}`;
+  const manda=()=>{const d={text:testo(),...(url?{url}:{})},chiudi=()=>{if(sheet.open)sheet.close()};
+   if(matchMedia('(pointer:coarse)').matches&&navigator.share)navigator.share(d).then(chiudi,()=>{});
+   else navigator.clipboard.writeText(d.text+(url?'\n'+url:'')).then(()=>{chiudi();toast('Messaggio copiato')},()=>toast('Non riesco a copiare il messaggio'))};
+  // Senza un ricordo non c'è niente da scegliere: si apre subito la condivisione
+  if(!ric)return manda();
+  open('Condividi',`<div id="msg"></div><label class="sw2"><span>Includi il mio ricordo</span><input type="checkbox" role="switch" id="ric"></label>`,()=>{manda();return false},'Condividi');
+  const vedi=()=>{$('#msg').innerHTML=`<p class="tr">${e(testo())}</p>${url?`<p class="s">${e(url.replace('https://',''))}</p>`:''}`};$('#ric').onchange=vedi;vedi()},
  csv(){const f=new File([csv()],`libreria-${today()}.csv`,{type:'text/csv'});
   // Sul telefono apre il pannello di condivisione, sul computer scarica
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(x=>{if(x.name!=='AbortError')scarica(f)});scarica(f)},

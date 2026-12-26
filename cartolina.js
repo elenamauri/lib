@@ -1,12 +1,14 @@
 // Immagine da condividere: copertina, titolo, autore e, se richiesto, il ricordo
 const W = 1080, H = 1350, F = '"Instrument Sans", system-ui, sans-serif', cache = new Map();
 
-// La copertina va scaricata come file: se il sito non lo permette si usa quella in bianco e nero
+// La copertina va scaricata come file, ma Google non lo permette: si passa da wsrv.nl, un servizio
+// gratuito che ripubblica le immagini. Riceve solo l'indirizzo della copertina, nient'altro.
+const ponte = u => 'https://wsrv.nl/?' + new URLSearchParams({ url: u, w: '800', output: 'jpg' });
 async function scarica(b) {
   if (cache.has(b.id + (b.c || [])[0])) return cache.get(b.id + (b.c || [])[0]);
   const urls = [...(b.c || [])];
   if (urls.length && b.isbn) urls.push(`https://covers.openlibrary.org/b/isbn/${b.isbn}-L.jpg?default=false`);
-  for (const u of urls) {
+  for (const u of urls.flatMap(u => /^https:\/\/books\.google\./.test(u) ? [ponte(u)] : [u, ponte(u)])) {
     try {
       const r = await fetch(u, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000) });
       if (!r.ok) continue;
@@ -62,4 +64,10 @@ export async function disegna(b, ricordo) {
   if (img) y += 12; x.fillStyle = '#666'; font(400, 38); for (const r of aut) { x.fillText(r, W / 2, y); y += 46; }
   if (mem.length) { y += 40; x.fillStyle = '#e2e2e2'; x.fillRect(110, y, W - 220, 2); y += 48; x.fillStyle = '#000'; font(400, sm); for (const r of mem) { x.fillText(r, W / 2, y); y += sm * 1.45; } }
   return c;
+}
+
+// Pagina pubblica del libro: le app di messaggi ne mostrano l'anteprima con la copertina
+export function pagina(b) {
+  for (const u of b.c || []) { const m = /^https:\/\/books\.google\.[^/]+\/.*[?&]id=([\w-]+)/.exec(u); if (m) return 'https://books.google.it/books?id=' + m[1]; }
+  return /^\d{13}$/.test(b.isbn || '') ? 'https://openlibrary.org/isbn/' + b.isbn : '';
 }

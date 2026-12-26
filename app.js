@@ -1,6 +1,6 @@
 import{cerca,edizioni,chiave}from'./fonti.js';
 import*as D from'./dati.js';
-import{disegna}from'./cartolina.js';
+import{disegna,pagina}from'./cartolina.js';
 const{leggi,scrivi}=D;
 const $=s=>document.querySelector(s),app=$('#app'),sheet=$('#sheet');
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -115,8 +115,11 @@ const A={
    catch{if(k===n&&$('#carta'))$('#carta').innerHTML='<p class="s">Non riesco a creare l\'immagine.</p>'}};
   open('Condividi',`<div id="carta"><p class="s">Preparo l'immagine...</p></div>${ric?'<label class="sw2"><span>Includi il mio ricordo</span><input type="checkbox" role="switch" id="ric"></label>':''}`,()=>{if(!f)return false;
    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(()=>sheet.close(),x=>{if(x.name!=='AbortError'){scarica(f);sheet.close()}});else{scarica(f);return}
-   return false},'Condividi');
+   return false},'Condividi',pagina(b)?`<button type="button" class="t" data-act="link" data-id="${e(b.id)}">Manda il link</button>`:'');
   const q=$('#ric');if(q)q.onchange=fai;fai()},
+ link(b){const url=pagina(b),ric=$('#ric')?.checked?b.reads.find(x=>x.m)?.m:'',text=`${b.t}${b.a?', '+b.a:''}${ric?'\n\n'+ric:''}`;
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share)return navigator.share({text,url}).then(()=>sheet.close(),()=>{});
+  navigator.clipboard.writeText(text+'\n'+url).then(()=>{sheet.close();toast('Link copiato')},()=>{})},
  csv(){const f=new File([csv()],`libreria-${today()}.csv`,{type:'text/csv'});
   // Sul telefono apre il pannello di condivisione, sul computer scarica
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(x=>{if(x.name!=='AbortError')scarica(f)});scarica(f)},

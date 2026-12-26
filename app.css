@@ -92,3 +92,5 @@ dialog::backdrop{background:#0008}dialog .acts{margin-top:18px}
 .set>span:first-child{flex:1}.set .v{color:var(--soft);max-width:55%;overflow-wrap:anywhere;text-align:right}.set svg{flex:none;width:17px;height:17px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fai,.set .w,.avv b{font-weight:600}.set.del,.menu .del,.t.del{color:var(--del)}.avv .s{display:block;margin-top:2px}.set:disabled{opacity:.4;cursor:default}.set:focus-visible{outline-offset:-3px;border-radius:14px}
 .avv{padding-block:14px}.avv b{font-size:19px;font-weight:500;letter-spacing:-.02em}.ko b{color:var(--del)}
+.row.wl{grid-template-columns:64px minmax(0,1fr) auto;align-items:center}.wl .n{font-size:14.5px;line-height:1.4;margin-top:6px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wl [data-go]{cursor:pointer}
+.go{border:0;background:none;font-weight:600;min-height:64px;padding:0 18px 0 8px;margin-right:-18px}.rm{background:light-dark(#c8000f,#d9362f);color:#fff}.rm:focus-visible{outline-color:#fff}

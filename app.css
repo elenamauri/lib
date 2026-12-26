@@ -84,7 +84,11 @@ dialog::backdrop{background:#0008}dialog .acts{margin-top:18px}
 .ic[hidden]{display:none}a.ic{color:inherit}.t:disabled{opacity:.4}
 .aqb{position:relative}#aq{padding-right:48px}#aq::-webkit-search-cancel-button{display:none}.aqb .ic{position:absolute;right:2px;bottom:5px;margin:0}.aqb .ic svg{width:18px;height:18px}
 #sheetT{padding-right:44px}.ic.cls{position:absolute;top:13px;right:10px;margin:0}
-.stato{background:var(--fill);border-radius:8px;padding:18px;margin-top:20px}.stato .s{margin-top:4px}.stato .acts{margin-top:14px;gap:8px}
-.grp{margin-top:32px}.grp h2{font-size:14.5px;letter-spacing:0;color:var(--soft);padding-bottom:6px;border-bottom:1px solid var(--line)}
-.set{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:500}
-.set>span:first-child{flex:1}.set .s{display:block;font-weight:400}.set .v{max-width:50%;overflow-wrap:anywhere;text-align:right}.set svg{flex:none;width:17px;height:17px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.set:disabled{opacity:.4;cursor:default}
+:root{--del:light-dark(#c8000f,#ff6b63)}
+.grp{margin-top:28px}.grp h2{font-size:14.5px;letter-spacing:0;color:var(--soft);padding:0 16px 8px}.grp>.s{padding:8px 16px 0}
+.grp>div{background:var(--fill);border-radius:14px;overflow:hidden}
+.set{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 16px;border:0;background:none;text-align:left}
+.set+.set::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
+.set>span:first-child{flex:1}.set .v{color:var(--soft);max-width:55%;overflow-wrap:anywhere;text-align:right}.set svg{flex:none;width:17px;height:17px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fai,.set .w,.avv b{font-weight:600}.set.del,.menu .del,.t.del{color:var(--del)}.avv .s{display:block;margin-top:2px}.set:disabled{opacity:.4;cursor:default}.set:focus-visible{outline-offset:-3px;border-radius:14px}
+.avv{padding-block:14px}.avv b{font-size:19px;font-weight:500;letter-spacing:-.02em}.ko b{color:var(--del)}

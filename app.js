@@ -1,6 +1,7 @@
 import{cerca,edizioni,chiave}from'./fonti.js';
 import*as D from'./dati.js';
 import{disegna,pagina}from'./cartolina.js';
+const VERSIONE=10;
 const{leggi,scrivi}=D;
 const $=s=>document.querySelector(s),app=$('#app'),sheet=$('#sheet');
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -64,7 +65,7 @@ impostazioni(){const k=D.stato(),fr='<svg viewBox="0 0 24 24" aria-hidden="true"
  return`<div class="in"><div class="top2"><button class="ic" data-act="back">${I('<path d="M20 12H4M11 5l-7 7 7 7"/>','Indietro')}</button></div><h1 style="margin-top:6px">Impostazioni</h1>
  ${gruppo('Backup',r,n)}
  ${gruppo('Ricerca',vai('gkey','Google Books',key?'Collegato':'Configura'),key?'':'Aggiunge le trame e più copertine.')}
- ${gruppo('Dati',`<button class="set" data-act="csv" ${S.length?'':'disabled'}><span>File CSV</span><span class="w">Esporta</span></button>`,'Per Excel, Numbers o Fogli Google.')}</div>`},
+ ${gruppo('Dati',`<button class="set" data-act="csv" ${S.length?'':'disabled'}><span>File CSV</span><span class="w">Esporta</span></button>`,'Per Excel, Numbers o Fogli Google.')}<p class="s" style="text-align:center;margin-top:28px">Versione ${VERSIONE}</p></div>`},
 wishlist(){const w=S.filter(b=>b.st==='wish');return`<div class="in pg"><h1>Wishlist</h1>${w.map(b=>`<div class="sw"><div class="row wl"><button class="pick" data-go="${e(b.id)}" aria-label="${e(b.t)}">${cover(b)}</button><div data-go="${e(b.id)}"><h3>${e(b.t)}</h3><p class="s">${e(b.a)}</p>${b.by?`<p class="n">${e(b.by)}</p>`:''}</div><button class="go" data-act="start" data-id="${e(b.id)}" aria-label="Inizia a leggere ${e(b.t)}">Inizia</button></div><button class="rm" data-act="delw" data-id="${e(b.id)}" aria-label="Elimina ${e(b.t)} dalla wishlist">Elimina</button></div>`).join('')||`<div class="empty"><h2>Nessun libro in attesa</h2><p class="s">Quando qualcuno ti consiglia un titolo, salvalo qui.</p><a class="b" style="display:inline-block;text-decoration:none;margin-top:14px" href="#aggiungi">Aggiungi un libro</a></div>`}</div>`},
 aggiungi(){return`<div class="in pg"><h1>Aggiungi un libro</h1><div class="bar aqb"><input id="aq" type="search" aria-label="Titolo, autore o ISBN" placeholder="Titolo, autore o ISBN" value="${e(aq)}"><button class="ic" id="aqx" data-act="noaq" ${aq?'':'hidden'}>${I(X,'Cancella il testo')}</button></div><div id="res">${res()}</div></div>`},
 libro(b){const w=last(b),old=b.reads.slice(1),wish=b.st==='wish',id=e(b.id);
@@ -194,4 +195,10 @@ try{
  await D.avvia(()=>S,()=>{if(!sheet.open&&['','#libreria','#impostazioni'].includes(location.hash)&&!sr)draw()});
  draw();D.salva();pulisci().catch(()=>{});navigator.storage?.persist?.();
 }catch(x){app.innerHTML='<div class="in pg"><h1>Non riesco ad aprire la libreria</h1><p class="s">I dati sul telefono non sono leggibili in questo momento. Chiudi e riapri l\'app. Se usi la navigazione privata, aprila in una finestra normale.</p></div>'}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Aggiornamenti: appena arriva una versione nuova l'app si ricarica, o chiede se stai facendo qualcosa
+if('serviceWorker' in navigator){
+ const sw=navigator.serviceWorker,prima=!!sw.controller,nato=Date.now();let fatto=false;
+ sw.addEventListener('controllerchange',()=>{if(!prima||fatto)return;fatto=true;
+  if(Date.now()-nato<8000&&!sheet.open&&!aq&&!q)location.reload();else toast('Nuova versione pronta','',['Aggiorna',()=>location.reload()])});
+ sw.register('sw.js',{updateViaCache:'none'}).then(g=>{g.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})}).catch(()=>{});
+}

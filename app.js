@@ -10,7 +10,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const cover=b=>{const[c,...k]=b.c||[];return`<span class="cv ${b.t.length>24?'l':''}"><b>${e(b.t)}</b><i>${e(b.a)}</i>${c?`<img src="${e(c)}" alt="" data-alt="${e(JSON.stringify(k))}" ${get(b.id)?'data-keep':''} referrerpolicy="no-referrer">`:''}</span>`};
 const nuovo=x=>({id:x.id||uid(),t:x.t,a:x.a,pl:x.pl||'',c:x.c||[],isbn:x.isbn||'',st:'wish',reads:[],notes:[],by:''});
 const R=(s,f,v,m)=>({id:uid(),s,f,v,m}),N=(x,p,d,k='nota')=>({id:uid(),x,p,d,k});
-const ST=[['wish','Da leggere'],['reading','In lettura'],['read','Letto'],['left','Lasciato a metà']];
+const ST=[['wish','In wishlist'],['reading','In lettura'],['read','Letto'],['left','Lasciato a metà']];
 const stSel=(b,x='')=>`<select data-st data-id="${e(b.id)}" ${x}>${ST.filter(o=>o[0]!=='wish'||!b.reads.some(x=>x.f)).map(o=>`<option value="${o[0]}" ${o[0]===b.st?'selected':''}>${o[1]}</option>`).join('')}</select>`;
 const FL=[['','Tutti gli stati'],['reading','In lettura'],['read','Letti'],['left','Lasciati a metà']];
 const PEN='<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/>';
@@ -81,7 +81,7 @@ function res(){
  const g=(fst.err||[]).find(x=>x.da==='google'),due=(fst.err||[]).length>=(key?2:1);
  const w=g?`<p class="err">${g.status===429?'Google Books ha finito le ricerche per oggi: vedi solo Open Library.':g.status===400||g.status===403?'Google Books rifiuta la chiave: controllala nelle impostazioni.':'Google Books non risponde: vedi solo Open Library.'}</p>`:'';
  if(!found.length)return fst.on?'<p class="s">Cerco...</p>':due?`<div class="empty"><h2>Ricerca non riuscita</h2><p class="s">Controlla la connessione e riprova.</p><button class="b" data-act="again">Riprova</button></div>`:w+`<div class="empty"><h2>Nessun libro trovato</h2><p class="s">Prova con meno parole, con il solo autore o con l'ISBN, che trovi sopra il codice a barre.</p></div>`;
- return w+found.map(b=>{const m=S.find(x=>chiave(x)===chiave(b)),id=e(b.id);return`<div class="row"><button class="pick" ${m?`data-go="${e(m.id)}"`:`data-act="add" data-id="${id}"`} aria-label="${m?'Apri':'Salva in wishlist'} ${e(b.t)}">${cover(b)}</button><div><h3>${e(b.t)}</h3><p class="s">${e(b.a)}</p><div class="acts">${m?`<span class="s">Già salvato</span><button class="t" data-go="${e(m.id)}">Apri</button>`:`<button class="t" data-act="add" data-id="${id}">Wishlist</button><button class="t" data-act="addnow" data-id="${id}">Lo leggo</button><button class="t" data-act="addread" data-id="${id}">L'ho letto</button>`}</div></div></div>`}).join('')+(fst.on?'<p class="s" style="padding:16px 0">Cerco altre edizioni...</p>':'')}
+ return w+found.map(b=>{const m=S.find(x=>chiave(x)===chiave(b)),id=e(b.id),lib=m&&m.st!=='wish';return`<div class="row rs"><button class="pick" ${lib?`data-go="${e(m.id)}"`:`data-act="addlib" data-id="${id}"`} aria-label="${lib?'Apri':'Aggiungi alla libreria'} ${e(b.t)}">${cover(b)}</button><div><h3>${e(b.t)}</h3><p class="s">${e(b.a)}</p>${lib?`<button class="go2 s" data-go="${e(m.id)}">Nella tua libreria</button>`:`<button class="go2" data-act="addlib" data-id="${id}">Aggiungi</button>`}</div>${lib?'':`<button class="ic bm" data-act="wl" data-id="${id}" aria-pressed="${!!m}">${I('<path d="M6 3h12v18l-6-5-6 5z"/>',(m?'Togli dalla wishlist: ':'Salva in wishlist: ')+e(b.t))}</button>`}</div>`}).join('')+(fst.on?'<p class="s" style="padding:16px 0">Cerco altre edizioni...</p>':'')}
 function trova(){ctl?.abort();const s=aq.trim();found=[];if(s.length<3){fst={};return pres()}
  ctl=new AbortController;const c=ctl;fst={on:true};pres();cerca(s,key,c.signal,(l,on,err)=>{if(c.signal.aborted)return;l.forEach(x=>x.id??=uid());found=l.slice(0,20);fst={on,err};pres()})}
 const pres=()=>{const r=$('#res');if(r)r.innerHTML=res()};
@@ -93,7 +93,7 @@ function draw(top){const h=location.hash.slice(1)||'libreria',b=h.startsWith('li
  app.innerHTML=b?V.libro(b):V[n]();document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(top||cur!==h)scrollTo(0,0);cur=h}
 const done=(m,undo)=>{save();draw();if(m)toast(m,undo)};
-function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${e(m)}</span>${undo?'<button class="t">Annulla</button>':''}`;t.hidden=false;clearTimeout(T);T=setTimeout(()=>t.hidden=true,5000);if(undo)t.querySelector('button').onclick=()=>{S=JSON.parse(undo);t.hidden=true;done()}}
+function toast(m,undo,az){const t=$('#toast'),a=az||(undo?['Annulla',()=>{S=JSON.parse(undo);done()}]:null);t.innerHTML=`<span>${e(m)}</span>${a?`<button class="t">${a[0]}</button>`:''}`;t.hidden=false;clearTimeout(T);T=setTimeout(()=>t.hidden=true,az?7000:5000);if(a)t.querySelector('button').onclick=()=>{t.hidden=true;a[1]()}}
 function open(t,html,fn,btn='Salva',extra=''){sheet.innerHTML=`<form id="sf"><h2 id="sheetT">${e(t)}</h2>${html}${btn||extra?`<div class="acts">${btn?`<button class="b">${btn}</button>`:''}${extra}</div>`:''}<button type="button" class="ic cls" data-act="close">${I(X,'Chiudi')}</button></form>`;onSave=fn;if(!sheet.open)sheet.showModal()}
 const vote=v=>`<fieldset class="vote"><legend>Voto, se vuoi</legend>${[1,2,3,4,5].map(i=>`<label><input type="radio" name="v" value="${i}" ${v==i?'checked':''}><span>${i}</span></label>`).join('')}</fieldset>`;
 const dates=(r,f)=>`<div class="${f?'two':''}"><label>Inizio<input id="fs" type="date" name="s" max="${today()}" value="${e(r.s)}"></label>${f?`<label>Fine<input id="ff" type="date" name="f" required max="${today()}" value="${e(r.f||today())}"></label>`:''}</div>`;
@@ -104,6 +104,7 @@ const csv=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v=' '+v;return'
  const st=k=>ST.find(o=>o[0]===k)[1];
  for(const b of S)(b.reads.length?b.reads:[{}]).forEach((x,i)=>L.push([b.t,b.a,x.f?'Letto':st(b.st),x.s,x.f,x.v||'',x.m,i?'':b.notes.map(n=>(n.k==='citazione'?'«'+n.x+'»':n.x)+(n.p?' (pagina '+n.p+')':'')).join('\n'),i?'':b.by,b.isbn]));
  return'\ufeff'+L.map(l=>l.map(c).join(';')).join('\r\n')};
+const fineOk=f=>{if(!f.s||f.s<=f.f)return true;const i=$('#ff');i.setCustomValidity('La fine deve venire dopo l\'inizio');i.reportValidity();i.oninput=$('#fs').oninput=()=>i.setCustomValidity('');return false};
 const A={
  csv(){const f=new File([csv()],`libreria-${today()}.csv`,{type:'text/csv'});
   // Sul telefono apre il pannello di condivisione, sul computer scarica
@@ -129,14 +130,22 @@ const A={
  menu(b){const w=last(b),id=e(b.id),m=(a,t,x='')=>`<button type="button" data-act="${a}" data-id="${id}" ${x}>${t}</button>`;
   open(b.t,`<div class="menu">${b.st!=='reading'?m('start',b.st==='read'?'Rileggi':b.st==='left'?'Riprendi la lettura':'Inizia a leggere'):''}${w&&b.st!=='wish'?m(w.f?'fin':'date',w.f?'Modifica date e voto':'Modifica data di inizio',`data-r="${e(w.id)}"`):''}${b.st==='wish'?'':m('by',b.by?'Modifica perché l\'hai scelto':'Aggiungi perché l\'hai scelto')}${m('ed','Cambia edizione')}${isRead(b)?(b.st==='reading'?m('unre','Annulla la rilettura'):''):b.st==='reading'||b.st==='wish'?m('del','Elimina il libro'):''}</div>`,null,'')},
  close(){sheet.close()},back(){history.length>1?history.back():location.hash='libreria'},
- add(b,d){const n=nuovo(found.find(x=>x.id===d.id));open('Aggiungi alla wishlist',`<div class="row wl" style="border:0;padding-bottom:0">${cover(n)}<div><h3>${e(n.t)}</h3><p class="s">${e(n.a)}</p></div></div><label>Nota, se vuoi<textarea id="wn" name="by" placeholder="Chi te l'ha consigliato, o dove l'hai visto"></textarea></label>`,f=>{const u=JSON.stringify(S);n.by=f.by.trim();S.unshift(n);done('Salvato in wishlist',u)})},
- addnow(b,d){const n=nuovo(found.find(x=>x.id===d.id)),u=JSON.stringify(S);S.unshift(n);A.start(n,u)},
- addread(b,d){A.fin(nuovo(found.find(x=>x.id===d.id)),{},1)},
+ wl(b,d){const x=found.find(x=>x.id===d.id),m=S.find(y=>chiave(y)===chiave(x)),u=JSON.stringify(S);
+  if(m){if(m.st!=='wish')return;if(isRead(m))m.st='read';else S=S.filter(y=>y!==m);return done('Tolto dalla wishlist',u)}
+  const n=nuovo(x);S.unshift(n);done();toast('Salvato in wishlist','',['Aggiungi nota',()=>A.by(get(n.id))])},
+ addlib(b,d){const x=found.find(x=>x.id===d.id),t=S.find(y=>chiave(y)===chiave(x))||nuovo(x);
+  open('Aggiungi alla libreria',`<p class="s" style="margin-top:4px">${e(t.t)}</p><div class="vote" role="group" aria-label="Stato"><label><input type="radio" name="k" value="reading" checked><span>In lettura</span></label><label><input type="radio" name="k" value="read"><span>Letto</span></label></div>
+  <fieldset class="fz" data-k="reading"><label>Inizio<input id="fsr" type="date" name="s" required max="${today()}" value="${today()}"></label></fieldset>
+  <fieldset class="fz" data-k="read" disabled hidden><label>Cosa vuoi ricordarti di questo libro?<textarea id="fm" name="m" placeholder="Anche solo una frase"></textarea></label>${dates({s:'',f:''},1)}${vote(0)}</fieldset>`,f=>{
+   if(f.k==='read'&&!fineOk(f))return false;
+   const u=JSON.stringify(S);if(!get(t.id))S.unshift(t);t.st=f.k;
+   t.reads.unshift(f.k==='read'?R(f.s,f.f,+f.v||0,f.m.trim()):R(f.s,'',0,''));fs='';yr=(f.f||f.s).slice(0,4);if(f.k==='reading'){shut=false;keep()}
+   done('Aggiunto alla libreria',u)},'Aggiungi')},
  start(b,d){sheet.close();const u=typeof d==='string'?d:JSON.stringify(S);shut=false;keep();yr='';fs='';b.st='reading';if(!b.reads[0]||b.reads[0].f)b.reads.unshift(R(today(),'',0,''));location.hash='libreria';done('Buona lettura',u)},
  note(b,d){const n=b.notes.find(x=>x.id===d.n);open(n?'Modifica nota':'Nuova nota',`<label>Testo<textarea id="nx" name="x" required>${e(n?.x)}</textarea></label><div class="two"><label>Tipo<select id="nk" name="k"><option value="nota">Nota mia</option><option value="citazione" ${n?.k==='citazione'?'selected':''}>Citazione</option></select></label><label>Pagina<input id="np" name="p" inputmode="numeric" value="${e(n?.p)}"></label></div>`,f=>{const u=JSON.stringify(S);if(n)Object.assign(n,{x:f.x.trim(),p:f.p.trim(),k:f.k});else b.notes.unshift(N(f.x.trim(),f.p.trim(),today(),f.k));done('Nota salvata',u)},'Salva',n?`<button type="button" class="t" data-act="delnote" data-id="${e(b.id)}" data-n="${e(n.id)}">Elimina</button>`:'')},
  delnote(b,d){const u=JSON.stringify(S);b.notes=b.notes.filter(n=>n.id!==d.n);sheet.close();done('Nota eliminata',u)},
  fin(b,d,nuovo){let r=d.r?b.reads.find(x=>x.id===d.r):b.reads.find(x=>!x.f);const x=r||{s:'',f:'',v:0,m:''};
-  open('Cosa vuoi ricordarti di questo libro?',`<p class="s" style="margin-top:6px">${e(b.t)}</p><label>Anche solo una frase<textarea id="fm" name="m">${e(x.m)}</textarea></label>${dates(x,1)}${vote(x.v)}`,f=>{if(f.s&&f.s>f.f){const i=$('#ff');i.setCustomValidity('La fine deve venire dopo l\'inizio');i.reportValidity();i.oninput=$('#fs').oninput=()=>i.setCustomValidity('');return false}
+  open('Cosa vuoi ricordarti di questo libro?',`<p class="s" style="margin-top:6px">${e(b.t)}</p><label>Anche solo una frase<textarea id="fm" name="m">${e(x.m)}</textarea></label>${dates(x,1)}${vote(x.v)}`,f=>{if(!fineOk(f))return false;
   const u=JSON.stringify(S);if(nuovo)S.unshift(b);if(!r){r=R();b.reads.unshift(r)}Object.assign(r,{s:f.s,f:f.f,v:+f.v||0,m:f.m.trim()});if(!d.r)b.st='read';yr=f.f.slice(0,4);fs='';b.reads.sort((a,c)=>(c.f||'9').localeCompare(a.f||'9'));done('Lettura salvata',u)})},
  date(b,d){const r=b.reads.find(x=>x.id===d.r);open('Modifica lettura',dates(r),f=>{const u=JSON.stringify(S);r.s=f.s||r.s;done('Lettura salvata',u)})},
  by(b){open(b.st==='wish'?'Nota':'Perché l\'hai scelto',`<label>Chi te l'ha consigliato, o dove l'hai visto<textarea id="bx" name="by">${e(b.by)}</textarea></label>`,f=>{const u=JSON.stringify(S);b.by=f.by.trim();done('Salvato',u)})},
@@ -155,7 +164,7 @@ document.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]'),a=
  if(a)A[a.dataset.act](get(a.dataset.id),a.dataset,a);else if(g)location.hash='libro-'+g.dataset.go;
  else if(ev.target===sheet&&![...sheet.querySelectorAll('textarea')].some(t=>t.value!==t.defaultValue))sheet.close()});
 document.addEventListener('input',ev=>{if(ev.target.id==='q'){q=ev.target.value;$('#list').innerHTML=list()}if(ev.target.id==='aq'){aq=ev.target.value;$('#aqx').hidden=!aq;clearTimeout(tt);ctl?.abort();tt=setTimeout(trova,450)}});
-document.addEventListener('change',ev=>{const x=ev.target;if(x.id==='yr'){yr=x.value;return ref()}if(x.name==='fst'){fs=x.value;return ref()}if(x.name==='vista'){view=x.value;pref('vista',view);return ref()}if(!ev.target.matches('[data-st]'))return;const b=get(ev.target.dataset.id),v=ev.target.value;if(v==='reading')return A.start(b);if(v==='read'){ev.target.value=b.st;return A.fin(b,{})}const u=JSON.stringify(S);b.st=v;done('Stato aggiornato',u)});
+document.addEventListener('change',ev=>{const x=ev.target;if(x.id==='yr'){yr=x.value;return ref()}if(x.name==='k'&&x.type==='radio'){document.querySelectorAll('.fz').forEach(z=>z.disabled=z.hidden=z.dataset.k!==x.value);return}if(x.name==='fst'){fs=x.value;return ref()}if(x.name==='vista'){view=x.value;pref('vista',view);return ref()}if(!ev.target.matches('[data-st]'))return;const b=get(ev.target.dataset.id),v=ev.target.value;if(v==='reading')return A.start(b);if(v==='read'){ev.target.value=b.st;return A.fin(b,{})}const u=JSON.stringify(S);b.st=v;done('Stato aggiornato',u)});
 document.addEventListener('submit',ev=>{ev.preventDefault();if(onSave&&onSave(Object.fromEntries(new FormData(ev.target)))!==false)sheet.close()});
 addEventListener('hashchange',()=>draw());
 // Copertine: se un'immagine manca prova la successiva; quelle dei libri salvati restano disponibili offline

@@ -70,7 +70,7 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 nav div{display:grid;grid-template-columns:repeat(3,1fr);max-width:480px;margin:auto}
 nav a{display:grid;justify-items:center;gap:2px;padding:7px 0;min-height:52px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:500}
 nav a[aria-current]{color:var(--act)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-dialog{border:0;color:var(--ink);background:var(--bg);width:100%;max-width:620px;margin:auto auto 0;padding:24px 18px calc(20px + env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0;max-height:92%;overflow:auto}
+dialog{border:0;color:var(--ink);background:var(--bg);width:100%;max-width:620px;margin:auto auto 0;padding:0;border-radius:14px 14px 0 0;max-height:92%;overflow:hidden}
 dialog::backdrop{background:#0008}dialog .acts{margin-top:18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .vote{display:flex;gap:6px;border:0;padding:0;margin:14px 0 0}.vote legend{font-weight:500;margin-bottom:5px}
@@ -94,3 +94,6 @@ dialog::backdrop{background:#0008}dialog .acts{margin-top:18px}
 .avv{padding-block:14px}.avv b{font-size:19px;font-weight:500;letter-spacing:-.02em}.ko b{color:var(--del)}
 .row.wl{grid-template-columns:64px minmax(0,1fr) auto;align-items:center}.wl .n{font-size:14.5px;line-height:1.4;margin-top:6px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wl [data-go]{cursor:pointer}
 .go{border:0;background:none;font-weight:600;min-height:64px;padding:0 18px 0 8px;margin-right:-18px}.rm{background:light-dark(#c8000f,#d9362f);color:#fff}.rm:focus-visible{outline-color:#fff}
+dialog[open]{display:flex;flex-direction:column}#sf{overflow:auto;padding:24px 18px calc(20px + env(safe-area-inset-bottom,0px))}.ic.cls{background:var(--bg);border-radius:22px}
+.row.rs{grid-template-columns:64px minmax(0,1fr) 44px}.go2{border:0;background:none;padding:0;min-height:44px;font-weight:600;margin-top:4px}.go2.s{font-weight:400}.ic.bm{margin:-8px -10px 0 0}.bm[aria-pressed=true] svg{fill:currentColor}
+.fz{border:0;padding:0;margin:0}

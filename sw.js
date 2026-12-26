@@ -1,5 +1,5 @@
 // Apre l'app anche senza rete. Cambia il numero a ogni nuova versione dei file.
-const V = 'libreria-5', FILES = ['./', 'index.html', 'app.css', 'app.js', 'fonti.js', 'dati.js', 'font.woff2', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
+const V = 'libreria-6', FILES = ['./', 'index.html', 'app.css', 'app.js', 'fonti.js', 'dati.js', 'font.woff2', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('libreria-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

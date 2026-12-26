@@ -56,7 +56,7 @@ label{display:block;font-weight:500;margin-top:14px}label>*{margin-top:5px}
 .pg{padding-top:22px}.pg>.s{margin-top:6px}
 .hd{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:end;margin-top:8px}
 .sec{border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
-.top2{display:flex;justify-content:space-between;padding-top:10px}.top2 .ic:first-child{margin-left:-10px}
+.top2{display:flex;justify-content:space-between;padding-top:10px}.top2>.ic:first-child{margin-left:-10px}
 .hd{display:grid;grid-template-columns:116px minmax(0,1fr);gap:18px;align-items:center;margin-top:6px}.hd h1{font-size:27px;margin-bottom:5px}.hd h1.l{font-size:22px}
 .hd select{width:auto;max-width:100%;min-height:44px;margin-top:12px;font-weight:500}
 .mine{margin-top:32px}.mine>div{display:flex;justify-content:space-between;align-items:center;min-height:44px}.mine .ic svg{width:21px;height:21px;color:var(--act)}
@@ -97,3 +97,5 @@ dialog::backdrop{background:#0008}dialog .acts{margin-top:18px}
 dialog[open]{display:flex;flex-direction:column}#sf{overflow:auto;padding:24px 18px calc(20px + env(safe-area-inset-bottom,0px))}.ic.cls{background:var(--bg);border-radius:22px}
 .row.rs{grid-template-columns:64px minmax(0,1fr) 44px}.go2{border:0;background:none;padding:0;min-height:44px;font-weight:600;margin-top:4px}.go2.s{font-weight:400}.ic.bm{margin:-8px -10px 0 0}.bm[aria-pressed=true] svg{fill:currentColor}
 .fz{border:0;padding:0;margin:0}
+#carta{margin-top:16px;background:var(--fill);border-radius:10px;padding:18px;display:grid;place-items:center;min-height:200px}#carta canvas{display:block;max-width:100%;width:auto;height:min(46vh,420px);box-shadow:0 0 0 1px #0001}
+.sw2{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-top:12px}.sw2 input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:50px;height:30px;min-height:0;padding:0;margin:0;border:0;border-radius:15px;background:light-dark(#d5d5d5,#444);cursor:pointer;transition:background .15s}.sw2 input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw2 input:checked{background:light-dark(#000,#fff)}.sw2 input:checked::after{transform:translateX(20px);background:var(--bg)}

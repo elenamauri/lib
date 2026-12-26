@@ -1,5 +1,6 @@
 import{cerca,edizioni,chiave}from'./fonti.js';
 import*as D from'./dati.js';
+import{disegna}from'./cartolina.js';
 const{leggi,scrivi}=D;
 const $=s=>document.querySelector(s),app=$('#app'),sheet=$('#sheet');
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -69,7 +70,7 @@ aggiungi(){return`<div class="in pg"><h1>Aggiungi un libro</h1><div class="bar a
 libro(b){const w=last(b),old=b.reads.slice(1),wish=b.st==='wish',id=e(b.id);
  const when=wish||!w?'':w.f?rg(w)+(w.v?`<br>${vt(w.v)}`:''):w.s?`Dal ${fd(w.s)}`:'';
  const why=b.by?`<p class="q">${e(b.by)}</p>`:'';
- return`<div class="in"><div class="top2"><button class="ic" data-act="back">${I('<path d="M20 12H4M11 5l-7 7 7 7"/>','Indietro')}</button><button class="ic" data-act="menu" data-id="${id}">${I('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>','Altre azioni')}</button></div>
+ return`<div class="in"><div class="top2"><button class="ic" data-act="back">${I('<path d="M20 12H4M11 5l-7 7 7 7"/>','Indietro')}</button><div style="display:flex"><button class="ic" data-act="cond" data-id="${id}">${I('<path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M7 11H5v10h14V11h-2"/>','Condividi')}</button><button class="ic" data-act="menu" data-id="${id}">${I('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>','Altre azioni')}</button></div></div>
  <div class="hd">${cover(b)}<div><h1 class="${b.t.length>24?'l':''}">${e(b.t)}</h1><p>${e(b.a)}</p>${when?`<p class="s" style="margin-top:6px">${when}</p>`:''}${stSel(b,'aria-label="Stato"')}</div></div>
  ${wish?`<section class="mine"><div><h2>Nota</h2><button class="ic" data-act="by" data-id="${id}">${I(PEN,'Modifica la nota')}</button></div>${b.by?`<p class="big">${e(b.by)}</p>`:'<p class="s">Chi te l\'ha consigliato, o dove l\'hai visto.</p>'}</section>`
  :w?.f?`<section class="mine"><div><h2>Da ricordare</h2><button class="ic" data-act="fin" data-id="${id}" data-r="${e(w.id)}">${I(PEN,'Modifica ricordo, date e voto')}</button></div>${w.m?`<p class="big">${e(w.m)}</p>`:'<p class="s">Non hai ancora scritto niente su questo libro.</p>'}</section>`:''}
@@ -106,6 +107,15 @@ const csv=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v=' '+v;return'
  return'\ufeff'+L.map(l=>l.map(c).join(';')).join('\r\n')};
 const fineOk=f=>{if(!f.s||f.s<=f.f)return true;const i=$('#ff');i.setCustomValidity('La fine deve venire dopo l\'inizio');i.reportValidity();i.oninput=$('#fs').oninput=()=>i.setCustomValidity('');return false};
 const A={
+ cond(b){const ric=b.reads.find(x=>x.m)?.m;let f=null,n=0;
+  const nome=(b.t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'libro').slice(0,60)+'.png';
+  const fai=async()=>{const k=++n,btn=()=>$('#sf .b');f=null;btn().disabled=true;
+   try{const c=await disegna(b,$('#ric')?.checked?ric:''),bl=await new Promise(z=>c.toBlob(z,'image/png'));if(k!==n||!$('#carta'))return;f=new File([bl],nome,{type:'image/png'});c.setAttribute('role','img');c.setAttribute('aria-label','Anteprima della cartolina');$('#carta').replaceChildren(c);btn().disabled=false}
+   catch{if(k===n&&$('#carta'))$('#carta').innerHTML='<p class="s">Non riesco a creare l\'immagine.</p>'}};
+  open('Condividi',`<div id="carta"><p class="s">Preparo l'immagine...</p></div>${ric?'<label class="sw2"><span>Includi il mio ricordo</span><input type="checkbox" role="switch" id="ric"></label>':''}`,()=>{if(!f)return false;
+   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(()=>sheet.close(),x=>{if(x.name!=='AbortError'){scarica(f);sheet.close()}});else{scarica(f);return}
+   return false},'Condividi');
+  const q=$('#ric');if(q)q.onchange=fai;fai()},
  csv(){const f=new File([csv()],`libreria-${today()}.csv`,{type:'text/csv'});
   // Sul telefono apre il pannello di condivisione, sul computer scarica
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(x=>{if(x.name!=='AbortError')scarica(f)});scarica(f)},
